@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Birthday Scrapbook</title>
+
+<style>
+:root{
+  --cream:#fff8f2;
+  --cream2:#fffdf9;
+  --pink:#f7c8d8;
+  --pink2:#ffe4ec;
+  --lilac:#e6d7ff;
+  --lilac2:#f3ebff;
+  --gold:#c9a86a;
+  --text:#5b4a52;
+  --muted:#8a7480;
+  --white:rgba(255,255,255,.78);
+  --shadow:0 25px 70px rgba(151,105,125,.22);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family: system-ui, Arial, sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  overflow:hidden;
+  background:
+    linear-gradient(rgba(255,248,242,.82), rgba(255,248,250,.94)),
+    url("photos/hero.jpeg");
+  background-size:cover;
+  background-position:center;
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  pointer-events:none;
+}
+
+.intro, .app{
+  position:fixed;
+  inset:0;
+  z-index:2;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+
+.app{display:none}
+.app.show{display:grid}
+
+.card{
+  width:min(920px,94vw);
+  border-radius:34px;
+  border:1px solid rgba(255,255,255,.85);
+  background:rgba(255,255,255,.58);
+  backdrop-filter:blur(12px);
+  box-shadow:var(--shadow);
+  padding:28px;
+  text-align:center;
+}
+
+h1{
+  margin:0;
+  font-size:clamp(42px,7vw,86px);
+  line-height:1;
+  letter-spacing:-.04em;
+  color:#6a4d5b;
+}
+
+.name{
+  display:inline-block;
+  background:linear-gradient(90deg,#e98ab0,#b894f6);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+  filter:drop-shadow(0 0 14px rgba(233,138,176,.28));
+}
+
+.sub{
+  margin:16px auto 0;
+  max-width:65ch;
+  color:var(--muted);
+  font-size:18px;
+  line-height:1.6;
+}
+
+button{
+  border:0;
+  cursor:pointer;
+  padding:14px 20px;
+  border-radius:999px;
+  font-weight:750;
+  color:#6a4d5b;
+  background:linear-gradient(135deg,var(--pink2),var(--lilac));
+  box-shadow:0 14px 35px rgba(201,168,106,.18);
+  transition:.15s ease;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.03);
+}
+
+.bottom{
+  margin-top:24px;
+}
+
+.actions{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:22px;
+}
+
+.softTitle{
+  font-size:clamp(30px,4vw,52px);
+  margin:0 0 8px;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:5;
+  display:none;
+  place-items:center;
+  padding:18px;
+}
+
+.modal.show{display:grid}
+
+.backdrop{
+  position:absolute;
+  inset:0;
+  background:rgba(92,65,79,.34);
+  backdrop-filter:blur(8px);
+}
+
+.modalCard{
+  position:relative;
+  width:min(940px,94vw);
+  max-height:86vh;
+  overflow:auto;
+  border-radius:34px;
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--shadow);
+  padding:24px;
+  text-align:center;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:18px;
+  margin-top:18px;
+}
+
+.polaroid{
+  background:white;
+  padding:12px 12px 36px;
+  border-radius:16px;
+  box-shadow:0 18px 40px rgba(151,105,125,.18);
+  transform:rotate(-2deg);
+}
+
+.polaroid:nth-child(even){
+  transform:rotate(2deg);
+}
+
+.polaroid img{
+  width:100%;
+  border-radius:12px;
+  display:block;
+}
+
+.caption{
+  margin-top:10px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+video{
+  width:100%;
+  border-radius:18px;
+  background:#111;
+  box-shadow:0 18px 40px rgba(151,105,125,.16);
+}
+
+.note{
+  background:linear-gradient(180deg,#fff,#fff8fb);
+  border:1px solid rgba(247,200,216,.7);
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 14px 35px rgba(151,105,125,.12);
+}
+
+.note h3{
+  margin:0 0 8px;
+  color:#b66b8c;
+}
+
+.note p{
+  margin:0;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.close{
+  margin-top:20px;
+}
+
+.floating{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+
+.flower{
+  position:absolute;
+  top:-40px;
+  font-size:24px;
+  opacity:.7;
+  animation:fall linear infinite;
+}
+
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(260deg)}
+}
+
+.secretList{
+  margin-top:18px;
+  display:grid;
+  gap:10px;
+}
+
+.secretItem{
+  display:none;
+  background:#fff;
+  border-radius:18px;
+  padding:14px;
+  color:#8a5a70;
+  border:1px solid rgba(247,200,216,.8);
+}
+
+.secretItem.show{
+  display:block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="floating" id="flowers"></div>
+<canvas id="sparkles"></canvas>
+
+<div class="intro" id="intro">
+  <div class="card">
+    <h1>
+      A Little Birthday Scrapbook<br>
+      for <span class="name">HER NAME</span>
+    </h1>
+
+    <p class="sub">
+      A soft little collection of memories, videos, and messages for your birthday weekend in Potchefstroom.
+    </p>
+
+    <div class="bottom">
+      <button onclick="enterSite()">Open Your Scrapbook ✨</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="card">
+    <h2 class="softTitle">Birthday Weekend Memories 🌸</h2>
+    <p class="sub">
+      Pictures, video messages, and little notes from people who love you — even the ones who could not make it.
+    </p>
+
+    <div class="actions">
+      <button onclick="openModal('photos')">📸 Favourite Memories</button>
+      <button onclick="openModal('videos')">🎥 Video Messages</button>
+      <button onclick="openModal('notes')">💌 Notes</button>
+      <button onclick="openModal('love')">🎁 One More Thing</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="backdrop" onclick="closeModal()"></div>
+
+  <div class="modalCard">
+
+    <div class="modalContent" id="photos">
+      <h2 class="softTitle">Favourite Memories 📸</h2>
+      <p class="sub">A few soft moments from the birthday files.</p>
+
+      <div class="grid">
+        <div class="polaroid">
+          <img src="photos/pic1.jpeg">
+          <div class="caption">Evidence that the weekend was needed.</div>
+        </div>
+        <div class="polaroid">
+          <img src="photos/pic2.jpeg">
+          <div class="caption">Cute moments only.</div>
+        </div>
+        <div class="polaroid">
+          <img src="photos/pic3.jpeg">
+          <div class="caption">Potch birthday energy.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modalContent" id="videos" style="display:none">
+      <h2 class="softTitle">Video Messages 🎥</h2>
+      <p class="sub">A few people wanted to say something sweet.</p>
+
+      <div class="grid">
+        <video controls src="videos/video1.mp4"></video>
+        <video controls src="videos/video2.mp4"></video>
+      </div>
+    </div>
+
+    <div class="modalContent" id="notes" style="display:none">
+      <h2 class="softTitle">Birthday Notes 💌</h2>
+
+      <div class="grid">
+        <div class="note">
+          <h3>From us</h3>
+          <p>Happy belated birthday. We hope this year brings you peace, softness, joy, and everything beautiful.</p>
+        </div>
+
+        <div class="note">
+          <h3>Weekend note</h3>
+          <p>Thank you for bringing everyone together. Potchefstroom was the perfect birthday chapter.</p>
+        </div>
+
+        <div class="note">
+          <h3>A small truth</h3>
+          <p>You are loved, celebrated, and appreciated more than you know.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modalContent" id="love" style="display:none">
+      <h2 class="softTitle">Things We Love About You 🎁</h2>
+      <p class="sub">Click the button and let the flowers bloom.</p>
+
+      <button onclick="revealLove()">Reveal One 🌷</button>
+
+      <div class="secretList">
+        <div class="secretItem">🌷 You bring people together so naturally.</div>
+        <div class="secretItem">🌷 You make every room feel warmer.</div>
+        <div class="secretItem">🌷 You are beautiful inside and out.</div>
+        <div class="secretItem">🌷 You deserve a soft, happy, spoiled life.</div>
+        <div class="secretItem">🌷 This weekend is about celebrating you properly.</div>
+      </div>
+    </div>
+
+    <button class="close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+function enterSite(){
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("app").classList.add("show");
+}
+
+function openModal(id){
+  document.getElementById("modal").classList.add("show");
+  document.querySelectorAll(".modalContent").forEach(item => {
+    item.style.display = "none";
+  });
+  document.getElementById(id).style.display = "block";
+}
+
+function closeModal(){
+  document.getElementById("modal").classList.remove("show");
+}
+
+let loveIndex = 0;
+function revealLove(){
+  const items = document.querySelectorAll(".secretItem");
+  if(loveIndex < items.length){
+    items[loveIndex].classList.add("show");
+    loveIndex++;
+  }
+}
+
+/* Floating flowers */
+const flowers = document.getElementById("flowers");
+const flowerIcons = ["🌸","🌷","✨","💗","🦋"];
+
+for(let i=0;i<28;i++){
+  const span = document.createElement("span");
+  span.className = "flower";
+  span.textContent = flowerIcons[Math.floor(Math.random()*flowerIcons.length)];
+  span.style.left = Math.random()*100 + "vw";
+  span.style.animationDuration = 8 + Math.random()*8 + "s";
+  span.style.animationDelay = Math.random()*8 + "s";
+  span.style.fontSize = 18 + Math.random()*16 + "px";
+  flowers.appendChild(span);
+}
+
+/* Sparkle mouse trail */
+const canvas = document.getElementById("sparkles");
+const ctx = canvas.getContext("2d");
+let W,H,dpr;
+
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  W = canvas.width = innerWidth * dpr;
+  H = canvas.height = innerHeight * dpr;
+  canvas.style.width = innerWidth + "px";
+  canvas.style.height = innerHeight + "px";
+}
+resize();
+addEventListener("resize", resize);
+
+const particles = [];
+
+function burst(x,y){
+  for(let i=0;i<5;i++){
+    const a = Math.random()*Math.PI*2;
+    particles.push({
+      x:x*dpr,
+      y:y*dpr,
+      vx:Math.cos(a)*(Math.random()*1.8+0.4)*dpr,
+      vy:Math.sin(a)*(Math.random()*1.8+0.4)*dpr,
+      r:(Math.random()*4+2)*dpr,
+      life:1
+    });
+  }
+}
+
+addEventListener("mousemove", e => burst(e.clientX,e.clientY));
+
+addEventListener("touchmove", e => {
+  const t = e.touches[0];
+  if(t) burst(t.clientX,t.clientY);
+},{passive:true});
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+
+  for(let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= .025;
+
+    if(p.life <= 0){
+      particles.splice(i,1);
+      continue;
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(233,138,176,${p.life})`;
+    ctx.fill();
+  }
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
